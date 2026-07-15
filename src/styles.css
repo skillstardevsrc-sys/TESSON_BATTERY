@@ -136,6 +136,12 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 }
 
+/* Hide mobile actions and drawer by default on desktop view */
+.nav-actions-mobile,
+.nav-drawer {
+  display: none !important;
+}
+
 .logo-container {
   display: flex;
   align-items: center;
