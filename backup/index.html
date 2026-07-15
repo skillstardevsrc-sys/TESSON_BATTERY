@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tesson Energy - Next-Gen Energy Solutions</title>
+  <!-- Tailwind CSS for utility layout structure -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Custom stylesheet for premium visual styling & animations -->
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tessonGreen: '#a3ff12',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body>
+
+  <!-- React Mount Root -->
+  <div id="root"></div>
+
+  <!-- React, ReactDOM, and Babel CDNs -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/babel-standalone@6.26.0/babel.min.js" crossorigin></script>
+
+  <!-- React Application using Babel JSX compiler -->
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- High-Quality SVG Icons ---
+    const IconLightning = () => (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="text-tessonGreen">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+      </svg>
+    );
+
+    const IconSearch = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    );
+
+    const IconArrowRight = ({ size = 16, className = "" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    );
+
+    const IconPlay = () => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="text-tessonGreen">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+    );
+
+    const IconDeployed = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+        <line x1="6" y1="6" x2="6.01" y2="6"></line>
+        <line x1="6" y1="18" x2="6.01" y2="18"></line>
+      </svg>
+    );
+
+    const IconGlobe = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
+    );
+
+    const IconUptime = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+      </svg>
+    );
+
+    const IconAward = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="8" r="7"></circle>
+        <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+      </svg>
+    );
+
+    // --- Interactive Futuristic SVG Battery Component ---
+    const AnimatedSvgBattery = () => {
+      return (
+        <div className="battery-svg-wrapper">
+          <svg width="100%" height="100%" viewBox="0 0 200 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+            {/* Definitions for Gradients and Filters */}
+            <defs>
+              <linearGradient id="metalBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#121824" />
+                <stop offset="25%" stopColor="#2c3548" />
+                <stop offset="50%" stopColor="#0b0e14" />
+                <stop offset="75%" stopColor="#2c3548" />
+                <stop offset="100%" stopColor="#121824" />
+              </linearGradient>
+              <linearGradient id="glassCap" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#1a2333" stopOpacity="0.8" />
+                <stop offset="50%" stopColor="#4a5a78" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#1a2333" stopOpacity="0.8" />
+              </linearGradient>
+              <linearGradient id="neonGreenGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#a3ff12" stopOpacity="0.8" />
+                <stop offset="100%" stopColor="#22c55e" stopOpacity="0.2" />
+              </linearGradient>
+              <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+              <filter id="glowFaint" x="-10%" y="-10%" width="120%" height="120%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            {/* Metallic Base Platform */}
+            <ellipse cx="100" cy="295" rx="75" ry="18" fill="#0d111a" stroke="#2c3548" strokeWidth="2" />
+            <ellipse cx="100" cy="295" rx="60" ry="12" fill="#070a0f" stroke="#a3ff12" strokeWidth="1" strokeOpacity="0.4" filter="url(#glowFaint)" />
+            {/* Base glow pulse */}
+            <ellipse cx="100" cy="295" rx="50" ry="8" fill="none" stroke="#a3ff12" strokeWidth="2" filter="url(#neonGlow)">
+              <animate attributeName="opacity" values="0.3;0.8;0.3" dur="4s" repeatCount="indefinite" />
+              <animate attributeName="rx" values="45;55;45" dur="4s" repeatCount="indefinite" />
+            </ellipse>
+
+            {/* Outer Body Structure */}
+            {/* Main Cylinder Column */}
+            <path d="M35,60 C35,60 35,275 35,275 C35,285 165,285 165,275 C165,275 165,60 165,60 C165,50 35,50 35,60 Z" fill="url(#metalBody)" stroke="#4a5a78" strokeWidth="2.5" />
+
+            {/* Core Glowing Core Panel */}
+            <rect x="55" y="70" width="90" height="190" rx="10" fill="#06090f" stroke="#1d2636" strokeWidth="2" />
+            {/* Interior Green Ambient Light */}
+            <rect x="58" y="73" width="84" height="184" rx="8" fill="url(#neonGreenGlow)" opacity="0.15" />
+
+            {/* Core Cell Segments (Lithium Stack) */}
+            <g opacity="0.85">
+              {/* Cell 1 */}
+              <rect x="68" y="85" width="64" height="10" rx="2" fill="#0c1017" stroke="#22c55e" strokeWidth="1.5" strokeOpacity="0.4" />
+              <rect x="71" y="87" width="58" height="6" rx="1" fill="#a3ff12" filter="url(#glowFaint)">
+                <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite" />
+              </rect>
+
+              {/* Cell 2 */}
+              <rect x="68" y="105" width="64" height="10" rx="2" fill="#0c1017" stroke="#22c55e" strokeWidth="1.5" strokeOpacity="0.4" />
+              <rect x="71" y="107" width="58" height="6" rx="1" fill="#a3ff12" filter="url(#glowFaint)">
+                <animate attributeName="opacity" values="0.7;1;0.7" dur="2.5s" repeatCount="indefinite" />
+              </rect>
+
+              {/* Cell 3 */}
+              <rect x="68" y="125" width="64" height="10" rx="2" fill="#0c1017" stroke="#22c55e" strokeWidth="1.5" strokeOpacity="0.4" />
+              <rect x="71" y="127" width="58" height="6" rx="1" fill="#a3ff12" filter="url(#glowFaint)">
+                <animate attributeName="opacity" values="0.8;1;0.8" dur="1.8s" repeatCount="indefinite" />
+              </rect>
+
+              {/* Cell 4 */}
+              <rect x="68" y="145" width="64" height="10" rx="2" fill="#0c1017" stroke="#22c55e" strokeWidth="1.5" strokeOpacity="0.4" />
+              <rect x="71" y="147" width="58" height="6" rx="1" fill="#a3ff12" filter="url(#glowFaint)">
+                <animate attributeName="opacity" values="0.5;1;0.5" dur="3s" repeatCount="indefinite" />
+              </rect>
+
+              {/* Cell 5 */}
+              <rect x="68" y="165" width="64" height="10" rx="2" fill="#0c1017" stroke="#22c55e" strokeWidth="1.5" strokeOpacity="0.4" />
+              <rect x="71" y="167" width="58" height="6" rx="1" fill="#a3ff12" filter="url(#glowFaint)">
+                <animate attributeName="opacity" values="0.6;1;0.6" dur="2.2s" repeatCount="indefinite" />
+              </rect>
+
+              {/* Cell 6 (Inactive/Charging style at bottom) */}
+              <rect x="68" y="185" width="64" height="10" rx="2" fill="#0c1017" stroke="#22c55e" strokeWidth="1.5" strokeOpacity="0.4" />
+              <rect x="71" y="187" width="58" height="6" rx="1" fill="#a3ff12" opacity="0.3" />
+            </g>
+
+          {/* Glowing Center Lightning Bolt */}
+          <path d="M104,115 L90,140 L101,140 L96,170 L110,145 L99,145 Z" fill="#a3ff12" filter="url(#neonGlow)">
+            <animate attributeName="opacity" values="0.75;1;0.75" dur="1.5s" repeatCount="indefinite" />
+            <animate attributeName="transform" type="scale" values="1;1.03;1" additive="sum" pivot="100 142" dur="1.5s" repeatCount="indefinite" />
+          </path>
+
+          {/* Branding Label on Core */}
+          <text x="100" y="228" fill="#ffffff" fontFamily="'Orbitron', sans-serif" fontWeight="700" fontSize="10" textAnchor="middle" letterSpacing="2">TESSON</text>
+          <text x="100" y="240" fill="#a3ff12" fontFamily="'Orbitron', sans-serif" fontWeight="600" fontSize="7" textAnchor="middle" letterSpacing="1">ENERGY</text>
+
+          {/* Top Metallic Cap */}
+          <path d="M40,55 C40,55 40,40 40,40 C40,32 160,32 160,40 C160,40 160,55 160,55 Z" fill="url(#metalBody)" stroke="#4a5a78" strokeWidth="2" />
+          {/* Top Cap Tip Pin */}
+          <rect x="92" y="23" width="16" height="10" rx="2" fill="url(#metalBody)" stroke="#4a5a78" strokeWidth="1.5" />
+          {/* Top indicator light */}
+          <circle cx="100" cy="22" r="3" fill="#a3ff12" filter="url(#glowFaint)">
+            <animate attributeName="opacity" values="0.2;1;0.2" dur="1.5s" repeatCount="indefinite" />
+          </circle>
+
+          {/* Vertical Corner Ribs / Grips (Adds depth) */}
+          <path d="M35,60 C37,60 37,275 35,275" stroke="#718096" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M165,60 C163,60 163,275 165,275" stroke="#718096" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M46,65 L46,270" stroke="#1d2636" strokeWidth="3" opacity="0.6" />
+          <path d="M154,65 L154,270" stroke="#1d2636" strokeWidth="3" opacity="0.6" />
+
+          {/* Glass Reflection Overlay (Highlights) */}
+          <path d="M58,73 Q70,90 58,150" stroke="#ffffff" strokeWidth="1" strokeLinecap="round" opacity="0.15" />
+          <path d="M142,73 Q130,90 142,150" stroke="#ffffff" strokeWidth="0.5" strokeLinecap="round" opacity="0.1" />
+
+          {/* Rising Energy Particles/Bubbles */}
+          <circle cx="75" cy="245" r="1.5" fill="#a3ff12" filter="url(#glowFaint)">
+            <animate attributeName="cy" values="245;75" dur="4s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0;1;0.8;0" dur="4s" repeatCount="indefinite" />
+            <animate attributeName="cx" values="75;80;72;75" dur="4s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="125" cy="220" r="2" fill="#a3ff12" filter="url(#glowFaint)">
+            <animate attributeName="cy" values="220;80" dur="3s" begin="1s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0;0.9;0.7;0" dur="3s" begin="1s" repeatCount="indefinite" />
+            <animate attributeName="cx" values="125;120;128;123" dur="3s" begin="1s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="90" cy="255" r="1" fill="#a3ff12">
+            <animate attributeName="cy" values="255;90" dur="5s" begin="0.5s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0;1;0" dur="5s" begin="0.5s" repeatCount="indefinite" />
+          </circle>
+          </svg>
+        </div>
+      );
+    };
+
+    {/* --- Main Root Component --- */}
+    const App = () => {
+      // Direct absolute path to generated image
+      const imageSrc = "file:///C:/Users/ramcs/.gemini/antigravity-ide/brain/97b615e9-de29-402a-9d48-eacba379f10c/tesson_battery_1784095592652.png";
+      const [useFallback, setUseFallback] = useState(false);
+
+      // Stat counters animation simulation
+      const [deployed, setDeployed] = useState(120);
+      const [countries, setCountries] = useState(12);
+
+      useEffect(() => {
+        // Fast counter simulation on load
+        const interval = setInterval(() => {
+          setDeployed(prev => {
+            if (prev >= 500) {
+              clearInterval(interval);
+              return 500;
+            }
+            return prev + 19;
+          });
+          setCountries(prev => {
+            if (prev >= 50) return 50;
+            return prev + 2;
+          });
+        }, 40);
+
+        return () => clearInterval(interval);
+      }, []);
+
+      return (
+        <div className="hero-container">
+          {/* Twinkling stars backgrounds */}
+          <div className="stars-layer-1"></div>
+          <div className="stars-layer-2"></div>
+
+          {/* Bottom planetary curve */}
+          <div className="planet-horizon"></div>
+
+          {/* --- Navigation Bar --- */}
+          <header className="navbar">
+            <a href="#" className="logo-container">
+              <div className="logo-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </div>
+              <div className="logo-text">
+                <h1 className="logo-title">TESSON</h1>
+                <div className="logo-subtitle">ENERGY</div>
+              </div>
+            </a>
+
+            <nav>
+              <ul className="nav-links">
+                <li className="nav-item active"><a href="#">Home</a></li>
+                <li className="nav-item"><a href="#">Products</a></li>
+                <li className="nav-item"><a href="#">Industries</a></li>
+                <li className="nav-item"><a href="#">Technology</a></li>
+                <li className="nav-item"><a href="#">About</a></li>
+                <li className="nav-item"><a href="#">Certifications</a></li>
+                <li className="nav-item"><a href="#">Dealers</a></li>
+                <li className="nav-item"><a href="#">Careers</a></li>
+                <li className="nav-item"><a href="#">Blog</a></li>
+                <li className="nav-item"><a href="#">Contact</a></li>
+              </ul>
+            </nav>
+
+            <div className="nav-actions">
+              <button className="search-btn" title="Search">
+                <IconSearch />
+              </button>
+              <a href="#" className="find-dealer">Find Dealer</a>
+              <a href="#" className="btn-quote">Get Quote</a>
+            </div>
+          </header>
+
+          {/* --- Main Hero Content Grid --- */}
+          <main className="hero-content">
+            {/* Left Info Column */}
+            <div className="hero-left">
+              <div className="badge-nextgen">
+                <IconLightning />
+                <span>Next-Gen Energy Solutions</span>
+              </div>
+
+              <h2 className="hero-title">
+                <span className="title-white">Powering Tomorrow's</span>
+                <span className="title-primary">Energy Ecosystem</span>
+              </h2>
+
+              <p className="hero-subtitle">
+                High-performance lithium battery solutions for electric vehicles, energy storage, and industrial applications. Engineered for a sustainable future.
+              </p>
+
+              <div className="hero-ctas">
+                <a href="#" className="btn-primary">
+                  <span>Explore Products</span>
+                  <IconArrowRight size={18} />
+                </a>
+                <a href="#" className="btn-outline">
+                  <IconPlay />
+                  <span>Watch Overview</span>
+                  <IconArrowRight size={16} />
+                </a>
+              </div>
+            </div>
+
+            {/* Right Battery Column */}
+            <div className="hero-right">
+              {/* Backlight / Ambient Glowing Nebula */}
+              <div className="nebula-glow"></div>
+
+              {/* Swirling energy orbits looping around the battery */}
+              <div className="energy-orbits">
+                <div className="orbit-ring orbit-1"></div>
+                <div className="orbit-ring orbit-2"></div>
+                <div className="orbit-ring orbit-3"></div>
+              </div>
+
+              {/* Dynamic Image Loader / SVG Fallback */}
+              <div className="battery-visual-container">
+                {!useFallback ? (
+                  <div className="battery-image-wrapper">
+                    <img
+                      src={imageSrc}
+                      alt="Tesson Energy Futuristic Battery"
+                      className="battery-img"
+                      onError={() => {
+                        console.log("PNG failed to load. Falling back to high-fidelity animated SVG.");
+                        setUseFallback(true);
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <AnimatedSvgBattery />
+                )}
+              </div>
+            </div>
+          </main>
+
+          {/* --- Hero Footer Stats & Interaction --- */}
+          <footer className="hero-footer">
+            <div className="stats-grid">
+              <div className="stat-item">
+                <div className="stat-header">
+                  <div className="stat-icon-wrapper">
+                    <IconDeployed />
+                  </div>
+                  <span className="stat-value">{deployed}+</span>
+                </div>
+                <span className="stat-label">MWh Deployed</span>
+              </div>
+
+              <div className="stat-item">
+                <div className="stat-header">
+                  <div className="stat-icon-wrapper">
+                    <IconGlobe />
+                  </div>
+                  <span className="stat-value">{countries}+</span>
+                </div>
+                <span className="stat-label">Countries</span>
+              </div>
+
+              <div className="stat-item">
+                <div className="stat-header">
+                  <div className="stat-icon-wrapper">
+                    <IconUptime />
+                  </div>
+                  <span className="stat-value">99.7%</span>
+                </div>
+                <span className="stat-label">Uptime</span>
+              </div>
+
+              <div className="stat-item">
+                <div className="stat-header">
+                  <div className="stat-icon-wrapper">
+                    <IconAward />
+                  </div>
+                  <span className="stat-value">10+</span>
+                </div>
+                <span className="stat-label">Years of Innovation</span>
+              </div>
+            </div>
+
+            {/* Interactive Scroll Indicator */}
+            <div className="scroll-indicator" onClick={() => window.scrollBy({ top: window.innerHeight, behavior: 'smooth' })}>
+              <div className="mouse-icon">
+                <div className="mouse-wheel"></div>
+              </div>
+              <span className="scroll-text">Scroll to Explore</span>
+            </div>
+          </footer>
+        </div>
+      );
+    };
+
+    // Render the React app inside root
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+
+</html>
