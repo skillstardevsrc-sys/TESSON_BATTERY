@@ -456,6 +456,7 @@ const ProductsSection = ({ openInfoModal, onViewAll }) => {
   const categories = ["All Products", "EV Solutions", "Energy Storage", "Chargers", "Custom Solutions"];
   const [activeIndex, setActiveIndex] = useState(2);
   const [activeCategory, setActiveCategory] = useState("All Products");
+  const [selectedProd, setSelectedProd] = useState(null);
 
   const handlePrev = () => setActiveIndex(prev => (prev - 1 + products.length) % products.length);
   const handleNext = () => setActiveIndex(prev => (prev + 1) % products.length);
@@ -535,11 +536,11 @@ const ProductsSection = ({ openInfoModal, onViewAll }) => {
               <div
                 key={prod.id}
                 className={`prod-card ${isActive ? 'prod-card-active' : ''}`}
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => { setActiveIndex(idx); setSelectedProd(prod); }}
               >
                 <span className="prod-card-badge">{prod.badge}</span>
                 <div className="prod-card-img-wrap">
-                  <img src={prod.img} alt={prod.title} className="prod-card-img" />
+                  <img src={prod.img} alt={prod.title} className="prod-card-img" loading="lazy" />
                 </div>
                 <div className="prod-card-body">
                   <h4 className="prod-card-title">{prod.title}</h4>
@@ -574,12 +575,45 @@ const ProductsSection = ({ openInfoModal, onViewAll }) => {
         </button>
       </div>
 
+      {/* Product Detail Bottom-Sheet Modal */}
+      {selectedProd && (
+        <div className="prod-detail-overlay" onClick={() => setSelectedProd(null)}>
+          <div className="prod-detail-sheet" onClick={e => e.stopPropagation()}>
+            <button className="prod-detail-close" onClick={() => setSelectedProd(null)}>&times;</button>
+            <div className="prod-detail-img-wrap">
+              <img src={selectedProd.img} alt={selectedProd.title} className="prod-detail-img" />
+              <div className="prod-detail-img-grad" />
+              <span className="prod-detail-badge">{selectedProd.badge}</span>
+            </div>
+            <div className="prod-detail-body">
+              <h3 className="prod-detail-title">{selectedProd.title}</h3>
+              <p className="prod-detail-desc">{selectedProd.desc}</p>
+              <div className="prod-detail-specs">
+                {selectedProd.specs.map((spec, i) => (
+                  <div key={i} className="prod-detail-spec-chip">
+                    <span className="prod-detail-spec-icon">{spec.icon}</span>
+                    <div className="prod-detail-spec-text">
+                      <span className="prod-detail-spec-val">{spec.value}</span>
+                      <span className="prod-detail-spec-lbl">{spec.label}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <a href="#" className="prod-detail-cta" onClick={e => { e.preventDefault(); setSelectedProd(null); openInfoModal(selectedProd.info, `Explore the full specifications and applications for our ${selectedProd.title}. Contact our San Jose engineering team for custom configurations.`); }}>
+                View Full Details
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Bottom Feature Strip */}
       <div className="products-features-strip">
         {features.map((f, i) =>
           f.highlight ? (
             <div key={i} className="prod-feature-item prod-feature-center">
-              <img src={f.img} alt={f.imgAlt} className="prod-feature-center-img" />
+              <img src={f.img} alt={f.imgAlt} className="prod-feature-center-img" loading="lazy" />
             </div>
           ) : (
             <div key={i} className="prod-feature-item">
@@ -1330,6 +1364,7 @@ const PRODUCT_CATEGORIES = ["All Products", "EV Batteries", "Energy Storage", "I
 
 const AllProductsPage = ({ onBack, openInfoModal }) => {
   const [activeCategory, setActiveCategory] = useState("All Products");
+  const [selectedProd, setSelectedProd] = useState(null);
   const filtered = activeCategory === "All Products" ? ALL_PRODUCTS : ALL_PRODUCTS.filter(p => p.category === activeCategory);
 
   const features = [
@@ -1374,7 +1409,7 @@ const AllProductsPage = ({ onBack, openInfoModal }) => {
       {/* Products Grid */}
       <div className="ap-products-grid">
         {filtered.map(prod => (
-          <div key={prod.id} className="ap-prod-card">
+          <div key={prod.id} className="ap-prod-card" onClick={() => setSelectedProd(prod)}>
             <div className="ap-prod-img-wrap">
               <img src={prod.img} alt={prod.title} className="ap-prod-img" />
             </div>
@@ -1393,7 +1428,7 @@ const AllProductsPage = ({ onBack, openInfoModal }) => {
               <a
                 href="#"
                 className="ap-view-btn"
-                onClick={e => { e.preventDefault(); openInfoModal(prod.title, `Explore full specifications for ${prod.title}. Contact our engineering team in San Jose for custom configurations and volume pricing.`); }}
+                onClick={e => { e.preventDefault(); e.stopPropagation(); openInfoModal(prod.title, `Explore full specifications for ${prod.title}. Contact our engineering team in San Jose for custom configurations and volume pricing.`); }}
               >
                 <span>View Details</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -1402,6 +1437,39 @@ const AllProductsPage = ({ onBack, openInfoModal }) => {
           </div>
         ))}
       </div>
+
+      {/* Product Detail Bottom-Sheet Modal */}
+      {selectedProd && (
+        <div className="prod-detail-overlay" onClick={() => setSelectedProd(null)}>
+          <div className="prod-detail-sheet" onClick={e => e.stopPropagation()}>
+            <button className="prod-detail-close" onClick={() => setSelectedProd(null)}>&times;</button>
+            <div className="prod-detail-img-wrap">
+              <img src={selectedProd.img} alt={selectedProd.title} className="prod-detail-img" />
+              <div className="prod-detail-img-grad" />
+              <span className="prod-detail-badge">{selectedProd.category}</span>
+            </div>
+            <div className="prod-detail-body">
+              <h3 className="prod-detail-title">{selectedProd.title}</h3>
+              <p className="prod-detail-desc">{selectedProd.desc}</p>
+              <div className="prod-detail-specs">
+                {selectedProd.specs.map((spec, i) => (
+                  <div key={i} className="prod-detail-spec-chip">
+                    <span className="prod-detail-spec-icon">{spec.icon}</span>
+                    <div className="prod-detail-spec-text">
+                      <span className="prod-detail-spec-val">{spec.value}</span>
+                      <span className="prod-detail-spec-lbl">{spec.label}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <a href="#" className="prod-detail-cta" onClick={e => { e.preventDefault(); setSelectedProd(null); openInfoModal(selectedProd.title, `Explore full specifications for ${selectedProd.title}. Contact our engineering team in San Jose for custom configurations and volume pricing.`); }}>
+                View Full Details
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Bottom Feature Strip */}
       <div className="ap-features-strip">
@@ -1434,6 +1502,7 @@ function App() {
   const [modalData, setModalData] = useState({ title: '', content: '' });
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleQuoteSubmit = (e) => {
     e.preventDefault();
@@ -1509,6 +1578,39 @@ function App() {
             </button>
             <a href="#impact" className="find-dealer">Find Dealer</a>
             <a href="#" className="btn-quote" onClick={(e) => { e.preventDefault(); setActiveModal('quote'); }}>Get Quote</a>
+          </div>
+
+          {/* Mobile Actions & Toggle (hidden on desktop via CSS) */}
+          <div className="nav-actions-mobile">
+            <button className="search-btn" title="Search" onClick={() => setActiveModal('search')}>
+              <IconSearch />
+            </button>
+            <button 
+              className={`nav-hamburger ${mobileMenuOpen ? 'active' : ''}`} 
+              aria-label="Toggle Menu"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              <span className="hamburger-line"></span>
+              <span className="hamburger-line"></span>
+              <span className="hamburger-line"></span>
+            </button>
+          </div>
+
+          {/* Slide-out mobile drawer (hidden on desktop via CSS) */}
+          <div className={`nav-drawer ${mobileMenuOpen ? 'open' : ''}`}>
+            <ul className="drawer-links">
+              <li className="drawer-item"><a href="#home" onClick={() => setMobileMenuOpen(false)}>Home</a></li>
+              <li className="drawer-item"><a href="#journey" onClick={() => setMobileMenuOpen(false)}>Journey</a></li>
+              <li className="drawer-item"><a href="#products" onClick={() => setMobileMenuOpen(false)}>Products</a></li>
+              <li className="drawer-item"><a href="#technology" onClick={() => setMobileMenuOpen(false)}>Technology</a></li>
+              <li className="drawer-item"><a href="#industries" onClick={() => setMobileMenuOpen(false)}>Industries</a></li>
+              <li className="drawer-item"><a href="#impact" onClick={() => setMobileMenuOpen(false)}>Global Impact</a></li>
+              <li className="drawer-item"><a href="#faq" onClick={() => setMobileMenuOpen(false)}>FAQ</a></li>
+            </ul>
+            <div className="drawer-actions">
+              <a href="#impact" className="drawer-find-dealer" onClick={() => setMobileMenuOpen(false)}>Find Dealer</a>
+              <a href="#" className="drawer-btn-quote" onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); setActiveModal('quote'); }}>Get Quote</a>
+            </div>
           </div>
         </header>
 
