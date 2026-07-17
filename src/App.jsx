@@ -289,6 +289,27 @@ const HexagonBadge = ({ children }) => (
 
 // --- Innovation Journey Timeline Component ---
 const JourneySection = () => {
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect(); // only animate once
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
   const stages = [
     {
       id: "01",
@@ -329,7 +350,7 @@ const JourneySection = () => {
   ];
 
   return (
-    <section id="journey" className="journey-section">
+    <section ref={sectionRef} id="journey" className={`journey-section ${isVisible ? 'is-visible' : ''}`}>
       <div className="journey-header">
         <div className="journey-header-left">
           <span className="journey-badge">OUR INNOVATION JOURNEY</span>
@@ -380,6 +401,27 @@ const JourneySection = () => {
 
 // --- Products Showcase Section with Carousel ---
 const ProductsSection = ({ openInfoModal, onViewAll }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect(); // only animate once
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
   const products = [
     {
       id: "ess-system",
@@ -461,6 +503,174 @@ const ProductsSection = ({ openInfoModal, onViewAll }) => {
   const handlePrev = () => setActiveIndex(prev => (prev - 1 + products.length) % products.length);
   const handleNext = () => setActiveIndex(prev => (prev + 1) % products.length);
 
+  // Scroll-linked battery frame sequence — direct DOM refs, zero React re-renders
+  const containerRef = useRef(null);
+  const imgRef = useRef(null);
+  const lastSrcRef = useRef(''); // tracks relative path to avoid absolute-vs-relative mismatch
+
+  useEffect(() => {
+    // Preload: battery role frames 1-250, split frames 21-200
+    for (let i = 1; i <= 250; i++) {
+      const preImgA = new Image();
+      preImgA.src = `/battery role/ezgif-frame-${String(i).padStart(3, '0')}.png`;
+    }
+    for (let i = 21; i <= 200; i++) {
+      const preImgB = new Image();
+      preImgB.src = `/split/ezgif-frame-${String(i).padStart(3, '0')}.png`;
+    }
+  }, []);
+
+  useEffect(() => {
+    let targetScroll = window.scrollY;
+    let currentScroll = window.scrollY;
+    let animationFrameId = null;
+
+    const loop = () => {
+      const diff = targetScroll - currentScroll;
+      if (Math.abs(diff) < 0.1) {
+        currentScroll = targetScroll;
+        animationFrameId = null;
+      } else {
+        // Slow down the transition to give it a nice deceleration/inertia effect
+        currentScroll += diff * 0.06;
+        animationFrameId = window.requestAnimationFrame(loop);
+      }
+
+      const container = containerRef.current;
+      const imgEl = imgRef.current;
+      const techPlaceholder = document.getElementById('tech-img-placeholder');
+      const explodedImg = techPlaceholder ? techPlaceholder.querySelector('.exploded-img') : null;
+
+      if (!container || !imgEl || !techPlaceholder) {
+        return;
+      }
+
+      if (window.innerWidth < 1024) {
+        imgEl.style.transform = '';
+        if (explodedImg) explodedImg.style.opacity = '1';
+        return;
+      }
+
+      const rectContainer = container.getBoundingClientRect();
+      const rectTarget = techPlaceholder.getBoundingClientRect();
+      const wrapper = document.querySelector('.tech-pin-wrapper');
+      if (!wrapper) {
+        return;
+      }
+      const rectWrapper = wrapper.getBoundingClientRect();
+      const realScroll = window.scrollY;
+
+      // Compute startScroll (when container reaches 25% of viewport height from the top)
+      const startScroll = realScroll + rectContainer.top - window.innerHeight * 0.25;
+
+      // Compute landScroll (when wrapper reaches top of viewport, i.e. sticky locking starts)
+      const landScroll = realScroll + rectWrapper.top;
+
+      // Compute endScroll (4 viewport heights of scrolling for split animation)
+      const endScroll = landScroll + window.innerHeight * 4;
+
+      // Compute document relative positions (constant during scroll)
+      const containerDocTop = realScroll + rectContainer.top;
+      const containerDocLeft = window.scrollX + rectContainer.left;
+      const targetDocTop = realScroll + rectTarget.top;
+      const targetDocLeft = window.scrollX + rectTarget.left;
+
+      const diffX = targetDocLeft + rectTarget.width / 2 - (containerDocLeft + rectContainer.width / 2);
+      const diffY = targetDocTop + rectTarget.height / 2 - (containerDocTop + rectContainer.height / 2);
+      const scale = rectTarget.width / rectContainer.width;
+
+      let progress1 = 0;
+      let progress2 = 0;
+
+      if (currentScroll <= startScroll) {
+        progress1 = 0;
+        progress2 = 0;
+      } else if (currentScroll <= landScroll) {
+        progress1 = (currentScroll - startScroll) / (landScroll - startScroll);
+        progress2 = 0;
+      } else if (currentScroll <= endScroll) {
+        progress1 = 1;
+        progress2 = (currentScroll - landScroll) / (endScroll - landScroll);
+      } else {
+        progress1 = 1;
+        progress2 = 1;
+      }
+
+      const splitFrameImg = document.getElementById('split-frame-img');
+
+      if (progress1 < 1) {
+        // ---- Phase 1: Battery role frames — fly down into tech section ----
+        if (splitFrameImg) splitFrameImg.style.display = 'none';
+        imgEl.style.opacity = '1';
+
+        const frameNum1 = Math.min(250, Math.max(1, Math.floor(progress1 * 249) + 1));
+        const padded1 = String(frameNum1).padStart(3, '0');
+        const newSrc1 = `/battery role/ezgif-frame-${padded1}.png`;
+        if (lastSrcRef.current !== newSrc1) {
+          imgEl.src = newSrc1;
+          lastSrcRef.current = newSrc1;
+        }
+
+        const tx = progress1 * diffX;
+        const ty = progress1 * diffY;
+        const s  = 1 + progress1 * (scale - 1);
+        imgEl.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+
+      } else {
+        // ---- Phase 2: Split frames — static in tech section ----
+        imgEl.style.opacity = '0'; // hide flying battery
+
+        if (splitFrameImg) {
+          splitFrameImg.style.display = 'block';
+          // Frames 21-200 (180 frames, first 20 deleted)
+          const frameNum2 = Math.min(200, Math.max(21, Math.floor(progress2 * 179) + 21));
+          const padded2 = String(frameNum2).padStart(3, '0');
+          const newSrc2 = `/split/ezgif-frame-${padded2}.png`;
+          if (lastSrcRef.current !== newSrc2) {
+            splitFrameImg.src = newSrc2;
+            lastSrcRef.current = newSrc2;
+          }
+
+          // Smooth size increase
+          const targetScale = 3.8;
+          const scaleFactor = 1 + progress2 * (targetScale - 1);
+          splitFrameImg.style.transform = `scale(${scaleFactor})`;
+        }
+      }
+    };
+
+    const handleScroll = () => {
+      targetScroll = window.scrollY;
+      if (!animationFrameId) {
+        animationFrameId = window.requestAnimationFrame(loop);
+      }
+    };
+
+    const handleResize = () => {
+      targetScroll = window.scrollY;
+      currentScroll = window.scrollY;
+      if (animationFrameId) {
+        window.cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      loop();
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize);
+    
+    // Initial update
+    loop();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
+      if (animationFrameId) {
+        window.cancelAnimationFrame(animationFrameId);
+      }
+    };
+  }, []);
+
   const features = [
     {
       title: "High Energy Density",
@@ -495,7 +705,7 @@ const ProductsSection = ({ openInfoModal, onViewAll }) => {
 
 
   return (
-    <section id="products" className="products-section">
+    <section ref={sectionRef} id="products" className={`products-section ${isVisible ? 'is-visible' : ''}`}>
 
       {/* Header */}
       <div className="products-header">
@@ -612,8 +822,19 @@ const ProductsSection = ({ openInfoModal, onViewAll }) => {
       <div className="products-features-strip">
         {features.map((f, i) =>
           f.highlight ? (
-            <div key={i} className="prod-feature-item prod-feature-center">
-              <img src={f.img} alt={f.imgAlt} className="prod-feature-center-img" loading="lazy" />
+            <div key={i} ref={containerRef} className="prod-feature-item prod-feature-center">
+              <img
+                ref={imgRef}
+                src="/battery role/ezgif-frame-001.png"
+                alt=""
+                className="prod-feature-center-img scroll-animated-battery"
+                onError={(e) => {
+                  // Instantly skip to split folder (frame 021, first available) if any deleted frame is requested
+                  e.target.src = '/split/ezgif-frame-021.png';
+                  lastSrcRef.current = '/split/ezgif-frame-021.png';
+                }}
+                style={{ zIndex: 999, position: 'relative', pointerEvents: 'none', transformOrigin: 'center center' }}
+              />
             </div>
           ) : (
             <div key={i} className="prod-feature-item">
@@ -677,85 +898,93 @@ const TechnologySection = ({ openInfoModal }) => {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   return (
-    <section id="technology" className="tech-section">
-      <div className="tech-grid">
-        {/* Left text column */}
-        <div className="tech-col-left">
-          <span className="tech-badge-main">
-            <span className="green-dot"></span>
-            INSIDE EVERY TESSON BATTERY
-          </span>
-          <h3 className="tech-title-main">Technology<br />That Powers More</h3>
-          <a href="#" className="btn-tech-more" onClick={(e) => { e.preventDefault(); openInfoModal('Tesson Advanced Battery Technology', 'Tesson Energy batteries feature: \n\n- High-Density Chemistries: Advanced LFP (Lithium Iron Phosphate) and NMC cells for custom power requirements. \n\n- Smart BMS: Real-time cell balancing, state-of-health (SOH) predictive models, and active safety switches. \n\n- Thermal Management: Advanced cooling and isolation barriers to prevent thermal runaway. \n\n- Robust Enclosures: IP67-certified metallic shell design built to resist moisture, shock, and vibration.'); }}>
-            <span>Learn More About Technology</span>
-            <IconArrowRight size={16} />
-          </a>
-        </div>
+    <div className="tech-pin-wrapper">
+      <section id="technology" className="tech-section">
+        <div className="tech-grid">
+          {/* Left text column */}
+          <div className="tech-col-left">
+            <span className="tech-badge-main">
+              <span className="green-dot"></span>
+              INSIDE EVERY TESSON BATTERY
+            </span>
+            <h3 className="tech-title-main">Technology<br />That Powers More</h3>
+            <a href="#" className="btn-tech-more" onClick={(e) => { e.preventDefault(); openInfoModal('Tesson Advanced Battery Technology', 'Tesson Energy batteries feature: \n\n- High-Density Chemistries: Advanced LFP (Lithium Iron Phosphate) and NMC cells for custom power requirements. \n\n- Smart BMS: Real-time cell balancing, state-of-health (SOH) predictive models, and active safety switches. \n\n- Thermal Management: Advanced cooling and isolation barriers to prevent thermal runaway. \n\n- Robust Enclosures: IP67-certified metallic shell design built to resist moisture, shock, and vibration.'); }}>
+              <span>Learn More About Technology</span>
+              <IconArrowRight size={16} />
+            </a>
+          </div>
 
-        {/* Center: Exploded view image with overlay lines */}
-        <div className="tech-col-center">
-          <div className="exploded-image-wrapper">
-            <img src="/exploded-battery.png" alt="Exploded Battery View" className="exploded-img" />
-            
-            {/* SVG Overlay Lines pointing to parts */}
-            <div className="tech-lines-overlay">
-              <svg className="tech-svg-lines" viewBox="0 0 300 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {/* Line 1 (BMS - top layer) */}
-                <path d="M70,80 L250,80" className={`tech-line-path ${hoveredIdx === 0 ? 'active' : ''}`} />
-                <circle cx="70" cy="80" r="3" className={`tech-line-dot ${hoveredIdx === 0 ? 'active' : ''}`} />
-                <circle cx="250" cy="80" r="4" className={`tech-line-anchor ${hoveredIdx === 0 ? 'active' : ''}`} />
+          {/* Center: Exploded view image with overlay lines */}
+          <div className="tech-col-center">
+            <div className="exploded-image-wrapper" id="tech-img-placeholder">
+              {/* Split frame display — shown during Phase 2 (locked split animation), no transform needed */}
+              <img
+                id="split-frame-img"
+                src=""
+                alt=""
+                className="exploded-img"
+                style={{ display: 'none' }}
+              />
+              {/* SVG Overlay Lines pointing to parts */}
+              <div className="tech-lines-overlay">
+                <svg className="tech-svg-lines" viewBox="0 0 300 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  {/* Line 1 (BMS - top layer) */}
+                  <path d="M70,80 L250,80" className={`tech-line-path ${hoveredIdx === 0 ? 'active' : ''}`} />
+                  <circle cx="70" cy="80" r="3" className={`tech-line-dot ${hoveredIdx === 0 ? 'active' : ''}`} />
+                  <circle cx="250" cy="80" r="4" className={`tech-line-anchor ${hoveredIdx === 0 ? 'active' : ''}`} />
 
-                {/* Line 2 (Thermal - casing/cooling layer) */}
-                <path d="M120,150 L250,150" className={`tech-line-path ${hoveredIdx === 1 ? 'active' : ''}`} />
-                <circle cx="120" cy="150" r="3" className={`tech-line-dot ${hoveredIdx === 1 ? 'active' : ''}`} />
-                <circle cx="250" cy="150" r="4" className={`tech-line-anchor ${hoveredIdx === 1 ? 'active' : ''}`} />
+                  {/* Line 2 (Thermal - casing/cooling layer) */}
+                  <path d="M120,150 L250,150" className={`tech-line-path ${hoveredIdx === 1 ? 'active' : ''}`} />
+                  <circle cx="120" cy="150" r="3" className={`tech-line-dot ${hoveredIdx === 1 ? 'active' : ''}`} />
+                  <circle cx="250" cy="150" r="4" className={`tech-line-anchor ${hoveredIdx === 1 ? 'active' : ''}`} />
 
-                {/* Line 3 (Cells - middle layer) */}
-                <path d="M100,220 L250,220" className={`tech-line-path ${hoveredIdx === 2 ? 'active' : ''}`} />
-                <circle cx="100" cy="220" r="3" className={`tech-line-dot ${hoveredIdx === 2 ? 'active' : ''}`} />
-                <circle cx="250" cy="220" r="4" className={`tech-line-anchor ${hoveredIdx === 2 ? 'active' : ''}`} />
+                  {/* Line 3 (Cells - middle layer) */}
+                  <path d="M100,220 L250,220" className={`tech-line-path ${hoveredIdx === 2 ? 'active' : ''}`} />
+                  <circle cx="100" cy="220" r="3" className={`tech-line-dot ${hoveredIdx === 2 ? 'active' : ''}`} />
+                  <circle cx="250" cy="220" r="4" className={`tech-line-anchor ${hoveredIdx === 2 ? 'active' : ''}`} />
 
-                {/* Line 4 (Structure - bottom layers/case) */}
-                <path d="M110,290 L250,290" className={`tech-line-path ${hoveredIdx === 3 ? 'active' : ''}`} />
-                <circle cx="110" cy="290" r="3" className={`tech-line-dot ${hoveredIdx === 3 ? 'active' : ''}`} />
-                <circle cx="250" cy="290" r="4" className={`tech-line-anchor ${hoveredIdx === 3 ? 'active' : ''}`} />
+                  {/* Line 4 (Structure - bottom layers/case) */}
+                  <path d="M110,290 L250,290" className={`tech-line-path ${hoveredIdx === 3 ? 'active' : ''}`} />
+                  <circle cx="110" cy="290" r="3" className={`tech-line-dot ${hoveredIdx === 3 ? 'active' : ''}`} />
+                  <circle cx="250" cy="290" r="4" className={`tech-line-anchor ${hoveredIdx === 3 ? 'active' : ''}`} />
 
-                {/* Line 5 (Protection - tray base) */}
-                <path d="M120,360 L250,360" className={`tech-line-path ${hoveredIdx === 4 ? 'active' : ''}`} />
-                <circle cx="120" cy="360" r="3" className={`tech-line-dot ${hoveredIdx === 4 ? 'active' : ''}`} />
-                <circle cx="250" cy="360" r="4" className={`tech-line-anchor ${hoveredIdx === 4 ? 'active' : ''}`} />
-              </svg>
+                  {/* Line 5 (Protection - tray base) */}
+                  <path d="M120,360 L250,360" className={`tech-line-path ${hoveredIdx === 4 ? 'active' : ''}`} />
+                  <circle cx="120" cy="360" r="3" className={`tech-line-dot ${hoveredIdx === 4 ? 'active' : ''}`} />
+                  <circle cx="250" cy="360" r="4" className={`tech-line-anchor ${hoveredIdx === 4 ? 'active' : ''}`} />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Right column: Interactive list */}
+          <div className="tech-col-right">
+            <div className="tech-features-list">
+              {techItems.map((item, idx) => (
+                <div 
+                  className={`tech-feature-item ${hoveredIdx === idx ? 'hovered' : ''}`} 
+                  key={item.id}
+                  onMouseEnter={() => setHoveredIdx(idx)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                >
+                  <div className="tech-feature-icon-wrapper">
+                    {item.icon}
+                  </div>
+                  <div className="tech-feature-info">
+                    <div className="tech-feature-number-row">
+                      <span className="tech-feature-num">{item.id}</span>
+                      <span className="tech-feature-code">{item.code}</span>
+                    </div>
+                    <h4 className="tech-feature-title">{item.title}</h4>
+                    <p className="tech-feature-desc">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
-
-        {/* Right column: Interactive list */}
-        <div className="tech-col-right">
-          <div className="tech-features-list">
-            {techItems.map((item, idx) => (
-              <div 
-                className={`tech-feature-item ${hoveredIdx === idx ? 'hovered' : ''}`} 
-                key={item.id}
-                onMouseEnter={() => setHoveredIdx(idx)}
-                onMouseLeave={() => setHoveredIdx(null)}
-              >
-                <div className="tech-feature-icon-wrapper">
-                  {item.icon}
-                </div>
-                <div className="tech-feature-info">
-                  <div className="tech-feature-number-row">
-                    <span className="tech-feature-num">{item.id}</span>
-                    <span className="tech-feature-code">{item.code}</span>
-                  </div>
-                  <h4 className="tech-feature-title">{item.title}</h4>
-                  <p className="tech-feature-desc">{item.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };
 
@@ -1623,9 +1852,11 @@ function App() {
             muted
             playsInline
             className="hero-bg-video"
-            src="/tesson-hero.mp4"
-            type="video/mp4"
-          />
+            poster="/hero-poster.png"
+            preload="auto"
+          >
+            <source src="/tesson-hero.mp4" type="video/mp4" />
+          </video>
 
           {/* Left Info Column */}
           <div className="hero-left">
